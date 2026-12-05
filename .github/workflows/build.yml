@@ -1,0 +1,49 @@
+name: Build & Release
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build YtSlash.exe and Setup.exe
+        shell: powershell
+        run: |
+          .\build.ps1 -OutDir .\dist -CopyTo ''
+
+      - name: Run smoke tests
+        shell: powershell
+        run: |
+          $p1 = Start-Process -FilePath .\dist\YtSlash.exe -ArgumentList '--smoke-test' -PassThru -Wait
+          if ($p1.ExitCode -ne 0) { throw "YtSlash.exe smoke test failed ($($p1.ExitCode))" }
+          $p2 = Start-Process -FilePath .\dist\Setup.exe -ArgumentList '--smoke-test' -PassThru -Wait
+          if ($p2.ExitCode -ne 0) { throw "Setup.exe smoke test failed ($($p2.ExitCode))" }
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ytslash-windows
+          path: |
+            dist/Setup.exe
+            dist/YtSlash.exe
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: YtSlash ${{ github.ref_name }}
+          generate_release_notes: true
+          files: |
+            dist/Setup.exe
+            dist/YtSlash.exe

@@ -1,0 +1,8 @@
+# Build outputs
+dist/
+*.exe
+*.g.resources
+*.pdb
+*.tmp
+*.part
+preview*.png
