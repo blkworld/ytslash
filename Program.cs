@@ -73,8 +73,10 @@ namespace YTDownloader
             // Clicking anywhere outside TextBoxes removes focus & clears selection cleanly
             ThemeHelper.AttachOutsideClickFocusClear(window, rootShell);
 
-            // Load saved destination folder (fall back to legacy preference if present)
-            string initialFolder = @"D:\YouTube Download";
+            // Load saved destination folder (fall back to legacy preference or Downloads\YtSlash if D:\ does not exist)
+            string initialFolder = Directory.Exists(@"D:\")
+                ? @"D:\YouTube Download"
+                : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads", "YtSlash");
             try
             {
                 string folderPref = File.Exists(SettingsFile) ? SettingsFile : LegacySettingsFile;
@@ -585,6 +587,8 @@ namespace YTDownloader
                 }
             };
 
+            int exitCode = 0;
+
             window.Loaded += (s, e) =>
             {
                 ThemeHelper.ApplyTheme(window, isDark);
@@ -628,7 +632,14 @@ namespace YTDownloader
 
                 if (smokeTest)
                 {
-                    ThemeHelper.VerifyGeistFontLoaded();
+                    try
+                    {
+                        ThemeHelper.VerifyGeistFontLoaded();
+                    }
+                    catch
+                    {
+                        exitCode = 1;
+                    }
                     window.Close();
                 }
             };
@@ -642,7 +653,7 @@ namespace YTDownloader
             };
 
             app.Run(window);
-            return 0;
+            return exitCode;
         }
 
         private static Window LoadWindow()

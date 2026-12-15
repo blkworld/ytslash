@@ -21,6 +21,24 @@ namespace YTDownloader
             get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "YtSlash.lnk"); }
         }
 
+        public static string CommonStartMenuShortcutPath
+        {
+            get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms), "YtSlash.lnk"); }
+        }
+
+        public static string GetStartMenuShortcutPath(bool systemWide)
+        {
+            if (systemWide)
+            {
+                string common = CommonStartMenuShortcutPath;
+                if (!string.IsNullOrEmpty(common)) return common;
+            }
+            return StartMenuShortcutPath;
+        }
+
+        [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+        private static extern void SHChangeNotify(int wEventId, uint uFlags, string dwItem1, IntPtr dwItem2);
+
         public static void CreateShortcut(string lnkPath, string targetExe, string workingDir, string description)
         {
             string dir = Path.GetDirectoryName(lnkPath);
@@ -41,11 +59,37 @@ namespace YTDownloader
             {
                 Marshal.ReleaseComObject(link);
             }
+
+            try
+            {
+                SHChangeNotify(0x00000002, 0x0005, lnkPath, IntPtr.Zero);
+                if (!string.IsNullOrEmpty(dir))
+                {
+                    SHChangeNotify(0x00001000, 0x0005, dir, IntPtr.Zero);
+                }
+            }
+            catch { }
         }
 
-        public static void RegisterUninstall(string installDir, string exePath, string uninstallerPath, string version)
+        public static void RegisterUninstall(string installDir, string exePath, string uninstallerPath, string version, bool systemWide)
         {
-            using (RegistryKey key = Registry.CurrentUser.CreateSubKey(UninstallRegPath))
+            RegistryKey root = systemWide ? Registry.LocalMachine : Registry.CurrentUser;
+            try
+            {
+                WriteUninstallEntry(root, installDir, exePath, uninstallerPath, version);
+            }
+            catch
+            {
+                if (systemWide)
+                {
+                    WriteUninstallEntry(Registry.CurrentUser, installDir, exePath, uninstallerPath, version);
+                }
+            }
+        }
+
+        private static void WriteUninstallEntry(RegistryKey root, string installDir, string exePath, string uninstallerPath, string version)
+        {
+            using (RegistryKey key = root.CreateSubKey(UninstallRegPath))
             {
                 if (key == null) return;
                 key.SetValue("DisplayName", "YtSlash", RegistryValueKind.String);
@@ -63,27 +107,34 @@ namespace YTDownloader
 
         public static string GetInstalledLocation()
         {
-            try
+            foreach (var root in new[] { Registry.CurrentUser, Registry.LocalMachine })
             {
-                using (RegistryKey key = Registry.CurrentUser.OpenSubKey(UninstallRegPath))
+                try
                 {
-                    if (key != null)
+                    using (RegistryKey key = root.OpenSubKey(UninstallRegPath))
                     {
-                        return key.GetValue("InstallLocation") as string;
+                        if (key != null)
+                        {
+                            string loc = key.GetValue("InstallLocation") as string;
+                            if (!string.IsNullOrWhiteSpace(loc)) return loc;
+                        }
                     }
                 }
+                catch { }
             }
-            catch { }
             return null;
         }
 
         public static void UnregisterUninstall()
         {
-            try
+            foreach (var root in new[] { Registry.CurrentUser, Registry.LocalMachine })
             {
-                Registry.CurrentUser.DeleteSubKeyTree(UninstallRegPath, false);
+                try
+                {
+                    root.DeleteSubKeyTree(UninstallRegPath, false);
+                }
+                catch { }
             }
-            catch { }
         }
 
         public static void CleanupLegacyInstall()

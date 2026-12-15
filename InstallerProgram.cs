@@ -1,8 +1,10 @@
 using System;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Security.Principal;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
@@ -15,14 +17,23 @@ namespace YTDownloader
 {
     internal static class InstallerProgram
     {
-        private const string AppVersion = "1.0.0";
+        private const string AppVersion = "1.0.2";
 
         [STAThread]
         public static int Main(string[] args)
         {
-            bool uninstallMode = ThemeHelper.HasArgFlag(args, "--uninstall");
+            string selfExePath = Process.GetCurrentProcess().MainModule.FileName;
+            bool isUninstallerExe = string.Equals(Path.GetFileName(selfExePath), "Uninstall.exe", StringComparison.OrdinalIgnoreCase);
+            bool uninstallMode = ThemeHelper.HasArgFlag(args, "--uninstall") || isUninstallerExe;
+            bool autoInstall = ThemeHelper.HasArgFlag(args, "--auto-install");
+            bool autoUninstall = ThemeHelper.HasArgFlag(args, "--auto-uninstall");
             bool smokeTest = ThemeHelper.HasArgFlag(args, "--smoke-test");
             string renderPath = ThemeHelper.GetArgValue(args, "--render");
+            string argInstallDir = ThemeHelper.GetArgValue(args, "--install-dir");
+            string argDesktop = ThemeHelper.GetArgValue(args, "--desktop");
+            string argStartMenu = ThemeHelper.GetArgValue(args, "--startmenu");
+            string argDeps = ThemeHelper.GetArgValue(args, "--deps");
+            string argRemoveTools = ThemeHelper.GetArgValue(args, "--remove-tools");
             bool isDark = ThemeHelper.LoadSavedIsDark(args);
 
             RefreshPath();
@@ -56,6 +67,7 @@ namespace YTDownloader
             var statusPillText = (TextBlock)window.FindName("StatusPillText");
             var btnAction = (Button)window.FindName("BtnAction");
             var btnActionText = (TextBlock)window.FindName("BtnActionText");
+            var btnActionArrow = window.FindName("BtnActionArrow") as UIElement;
             var doneActions = (Grid)window.FindName("DoneActions");
             var btnLaunch = (Button)window.FindName("BtnLaunch");
             var btnDoneClose = (Button)window.FindName("BtnDoneClose");
@@ -69,7 +81,22 @@ namespace YTDownloader
                 "Programs",
                 "YtSlash");
             string existingDir = ShortcutHelper.GetInstalledLocation();
-            txtInstallDir.Text = !string.IsNullOrWhiteSpace(existingDir) ? existingDir : defaultDir;
+            if (!string.IsNullOrWhiteSpace(argInstallDir))
+            {
+                txtInstallDir.Text = NormalizeInstallDir(argInstallDir);
+            }
+            else
+            {
+                txtInstallDir.Text = !string.IsNullOrWhiteSpace(existingDir) ? NormalizeInstallDir(existingDir) : defaultDir;
+            }
+
+            if (argDesktop == "0") chkDesktop.IsChecked = false;
+            else if (argDesktop == "1") chkDesktop.IsChecked = true;
+            if (argStartMenu == "0") chkStartMenu.IsChecked = false;
+            else if (argStartMenu == "1") chkStartMenu.IsChecked = true;
+            if (argDeps == "0") chkDeps.IsChecked = false;
+            else if (argDeps == "1") chkDeps.IsChecked = true;
+            if (argRemoveTools == "1") chkRemoveTools.IsChecked = true;
 
             double progressPct = 0.0;
             Action<double, string> setProgress = (pct, fillResourceKey) =>
@@ -139,6 +166,7 @@ namespace YTDownloader
                 uninstallPanel.Visibility = Visibility.Visible;
                 btnAction.Style = dangerBtnStyle;
                 btnActionText.Text = "Uninstall";
+                if (btnActionArrow != null) btnActionArrow.Visibility = Visibility.Collapsed;
                 setStatus("Click Uninstall to remove YtSlash.", "TextSecondary", "Remove", "rose");
             }
             else
@@ -162,17 +190,16 @@ namespace YTDownloader
                 string picked = FolderPicker.PickFolder(hwnd, txtInstallDir.Text.Trim(), "Choose install folder");
                 if (!string.IsNullOrEmpty(picked))
                 {
-                    if (!picked.EndsWith("YtSlash", StringComparison.OrdinalIgnoreCase))
-                    {
-                        picked = Path.Combine(picked, "YtSlash");
-                    }
-                    txtInstallDir.Text = picked;
+                    txtInstallDir.Text = EnsureYtSlashFolder(picked);
                 }
             };
 
             string installedExePath = null;
             bool busy = false;
+            bool uninstallCompleted = false;
+            string uninstalledDir = null;
             CancellationTokenSource cts = null;
+            int exitCode = 0;
 
             btnLaunch.Click += (s, e) =>
             {
@@ -183,7 +210,7 @@ namespace YTDownloader
                 window.Close();
             };
 
-            btnAction.Click += async (s, e) =>
+            Action runAction = async () =>
             {
                 if (busy)
                 {
@@ -193,6 +220,24 @@ namespace YTDownloader
 
                 if (uninstallMode)
                 {
+                    string installDir = ShortcutHelper.GetInstalledLocation() ?? Path.GetDirectoryName(selfExePath);
+                    if (!CanWriteToDirectory(installDir) && !IsRunningAsAdmin())
+                    {
+                        string elevatedArgs = string.Format(
+                            "--uninstall --auto-uninstall --remove-tools {0} --theme {1}",
+                            chkRemoveTools.IsChecked == true ? "1" : "0",
+                            isDark ? "dark" : "light");
+                        if (RelaunchElevated(elevatedArgs))
+                        {
+                            window.Close();
+                        }
+                        else
+                        {
+                            setStatus("Administrator permission is required to uninstall from that folder.", "RoseFg", "Permission", "rose");
+                        }
+                        return;
+                    }
+
                     busy = true;
                     btnAction.IsEnabled = false;
                     chkRemoveTools.IsEnabled = false;
@@ -200,12 +245,12 @@ namespace YTDownloader
                     setProgress(40, "RoseFg");
 
                     bool removeTools = chkRemoveTools.IsChecked == true;
-                    string installDir = ShortcutHelper.GetInstalledLocation() ?? AppDomain.CurrentDomain.BaseDirectory;
 
                     await Task.Run(() =>
                     {
                         TryDeleteFile(ShortcutHelper.DesktopShortcutPath);
                         TryDeleteFile(ShortcutHelper.StartMenuShortcutPath);
+                        TryDeleteFile(ShortcutHelper.CommonStartMenuShortcutPath);
                         ShortcutHelper.UnregisterUninstall();
 
                         if (!string.IsNullOrEmpty(installDir) && Directory.Exists(installDir))
@@ -219,6 +264,9 @@ namespace YTDownloader
                         }
                     });
 
+                    uninstallCompleted = true;
+                    uninstalledDir = installDir;
+
                     setProgress(100, "EmeraldFg");
                     setStatus("YtSlash has been uninstalled.", "EmeraldFg", "Done", "emerald");
                     btnAction.Visibility = Visibility.Collapsed;
@@ -227,32 +275,36 @@ namespace YTDownloader
                     Grid.SetColumn(btnDoneClose, 0);
                     Grid.SetColumnSpan(btnDoneClose, 3);
 
-                    try
-                    {
-                        string selfExe = Process.GetCurrentProcess().MainModule.FileName;
-                        if (!string.IsNullOrEmpty(installDir) &&
-                            selfExe.StartsWith(installDir.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))
-                        {
-                            string cmd = string.Format("/c ping -n 2 127.0.0.1 >nul & del /f /q \"{0}\" & rmdir \"{1}\"", selfExe, installDir.TrimEnd('\\'));
-                            Process.Start(new ProcessStartInfo("cmd.exe", cmd)
-                            {
-                                WindowStyle = ProcessWindowStyle.Hidden,
-                                CreateNoWindow = true,
-                                UseShellExecute = false
-                            });
-                        }
-                    }
-                    catch { }
-
                     busy = false;
                     return;
                 }
 
                 // Install flow
-                string targetDir = txtInstallDir.Text.Trim();
+                string targetDir = NormalizeInstallDir(txtInstallDir.Text);
                 if (string.IsNullOrWhiteSpace(targetDir))
                 {
                     setStatus("Please choose an install folder.", "RoseFg", "Error", "rose");
+                    return;
+                }
+                txtInstallDir.Text = targetDir;
+
+                if (!CanWriteToDirectory(targetDir) && !IsRunningAsAdmin())
+                {
+                    string elevatedArgs = string.Format(
+                        "--auto-install --install-dir \"{0}\" --desktop {1} --startmenu {2} --deps {3} --theme {4}",
+                        targetDir.TrimEnd('\\'),
+                        chkDesktop.IsChecked == true ? "1" : "0",
+                        chkStartMenu.IsChecked == true ? "1" : "0",
+                        chkDeps.IsChecked == true ? "1" : "0",
+                        isDark ? "dark" : "light");
+                    if (RelaunchElevated(elevatedArgs))
+                    {
+                        window.Close();
+                    }
+                    else
+                    {
+                        setStatus("Administrator permission is required to install in that folder.", "RoseFg", "Permission", "rose");
+                    }
                     return;
                 }
 
@@ -264,6 +316,7 @@ namespace YTDownloader
                 chkStartMenu.IsEnabled = false;
                 chkDeps.IsEnabled = false;
                 btnActionText.Text = "Cancel";
+                if (btnActionArrow != null) btnActionArrow.Visibility = Visibility.Collapsed;
 
                 try
                 {
@@ -277,8 +330,10 @@ namespace YTDownloader
                     {
                         Directory.CreateDirectory(targetDir);
                         ExtractEmbeddedApp(exeDest);
-                        string selfExe = Process.GetCurrentProcess().MainModule.FileName;
-                        File.Copy(selfExe, uninstDest, true);
+                        if (!string.Equals(Path.GetFullPath(selfExePath), Path.GetFullPath(uninstDest), StringComparison.OrdinalIgnoreCase))
+                        {
+                            File.Copy(selfExePath, uninstDest, true);
+                        }
                         ShortcutHelper.CleanupLegacyInstall();
                     }, cts.Token);
 
@@ -304,25 +359,35 @@ namespace YTDownloader
 
                     bool mkDesktop = chkDesktop.IsChecked == true;
                     bool mkStart = chkStartMenu.IsChecked == true;
+                    bool systemWide = IsRunningAsAdmin() && !IsInsideUserProfile(targetDir);
+
+                    if (mkStart)
+                    {
+                        string startLnk = ShortcutHelper.GetStartMenuShortcutPath(systemWide);
+                        try
+                        {
+                            ShortcutHelper.CreateShortcut(startLnk, exeDest, targetDir, "YtSlash");
+                        }
+                        catch
+                        {
+                            if (!string.Equals(startLnk, ShortcutHelper.StartMenuShortcutPath, StringComparison.OrdinalIgnoreCase))
+                            {
+                                ShortcutHelper.CreateShortcut(ShortcutHelper.StartMenuShortcutPath, exeDest, targetDir, "YtSlash");
+                            }
+                            else
+                            {
+                                throw;
+                            }
+                        }
+                    }
+                    if (mkDesktop)
+                    {
+                        ShortcutHelper.CreateShortcut(ShortcutHelper.DesktopShortcutPath, exeDest, targetDir, "YtSlash");
+                    }
+
                     await Task.Run(() =>
                     {
-                        if (mkStart)
-                        {
-                            ShortcutHelper.CreateShortcut(
-                                ShortcutHelper.StartMenuShortcutPath,
-                                exeDest,
-                                targetDir,
-                                "YtSlash");
-                        }
-                        if (mkDesktop)
-                        {
-                            ShortcutHelper.CreateShortcut(
-                                ShortcutHelper.DesktopShortcutPath,
-                                exeDest,
-                                targetDir,
-                                "YtSlash");
-                        }
-                        ShortcutHelper.RegisterUninstall(targetDir, exeDest, uninstDest, AppVersion);
+                        ShortcutHelper.RegisterUninstall(targetDir, exeDest, uninstDest, AppVersion, systemWide);
                     }, cts.Token);
 
                     setProgress(100, "EmeraldFg");
@@ -334,13 +399,13 @@ namespace YTDownloader
                 {
                     setProgress(0, "TextPrimary");
                     setStatus("Installation cancelled.", "TextSecondary", "Cancelled", "neutral");
-                    ResetInstallControls(txtInstallDir, btnBrowseDir, chkDesktop, chkStartMenu, chkDeps, btnActionText);
+                    ResetInstallControls(txtInstallDir, btnBrowseDir, chkDesktop, chkStartMenu, chkDeps, btnActionText, btnActionArrow);
                 }
                 catch (Exception ex)
                 {
                     setProgress(0, "RoseFg");
                     setStatus("Install failed: " + ex.Message, "RoseFg", "Failed", "rose");
-                    ResetInstallControls(txtInstallDir, btnBrowseDir, chkDesktop, chkStartMenu, chkDeps, btnActionText);
+                    ResetInstallControls(txtInstallDir, btnBrowseDir, chkDesktop, chkStartMenu, chkDeps, btnActionText, btnActionArrow);
                 }
                 finally
                 {
@@ -349,6 +414,8 @@ namespace YTDownloader
                     busy = false;
                 }
             };
+
+            btnAction.Click += (s, e) => runAction();
 
             window.Loaded += (s, e) =>
             {
@@ -359,8 +426,22 @@ namespace YTDownloader
 
                 if (smokeTest)
                 {
-                    ThemeHelper.VerifyGeistFontLoaded();
+                    try
+                    {
+                        ThemeHelper.VerifyGeistFontLoaded();
+                        RunEmbeddedAppSmokeTest();
+                    }
+                    catch
+                    {
+                        exitCode = 1;
+                    }
                     window.Close();
+                    return;
+                }
+
+                if ((autoInstall && !uninstallMode) || (autoUninstall && uninstallMode))
+                {
+                    window.Dispatcher.BeginInvoke(new Action(() => runAction()));
                 }
             };
 
@@ -370,11 +451,35 @@ namespace YTDownloader
             };
 
             app.Run(window);
-            return 0;
+
+            if (uninstallCompleted)
+            {
+                try
+                {
+                    if (!string.IsNullOrEmpty(uninstalledDir) &&
+                        selfExePath.StartsWith(uninstalledDir.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))
+                    {
+                        string dirTrim = uninstalledDir.TrimEnd('\\');
+                        bool safeToRemoveDir = string.Equals(Path.GetFileName(dirTrim), "YtSlash", StringComparison.OrdinalIgnoreCase);
+                        string cmd = safeToRemoveDir
+                            ? string.Format("/c ping -n 2 127.0.0.1 >nul & del /f /q \"{0}\" & rmdir \"{1}\"", selfExePath, dirTrim)
+                            : string.Format("/c ping -n 2 127.0.0.1 >nul & del /f /q \"{0}\"", selfExePath);
+                        Process.Start(new ProcessStartInfo("cmd.exe", cmd)
+                        {
+                            WindowStyle = ProcessWindowStyle.Hidden,
+                            CreateNoWindow = true,
+                            UseShellExecute = false
+                        });
+                    }
+                }
+                catch { }
+            }
+
+            return exitCode;
         }
 
         private static void ResetInstallControls(
-            TextBox txtDir, Button btnBrowse, CheckBox c1, CheckBox c2, CheckBox c3, TextBlock btnActionText)
+            TextBox txtDir, Button btnBrowse, CheckBox c1, CheckBox c2, CheckBox c3, TextBlock btnActionText, UIElement btnActionArrow)
         {
             txtDir.IsEnabled = true;
             btnBrowse.IsEnabled = true;
@@ -382,6 +487,195 @@ namespace YTDownloader
             c2.IsEnabled = true;
             c3.IsEnabled = true;
             btnActionText.Text = "Install";
+            if (btnActionArrow != null) btnActionArrow.Visibility = Visibility.Visible;
+        }
+
+        private static string EnsureYtSlashFolder(string rawDir)
+        {
+            if (string.IsNullOrWhiteSpace(rawDir)) return string.Empty;
+            string cleaned = rawDir.Trim().Trim('"');
+            try
+            {
+                string trimmed = cleaned.TrimEnd('\\');
+                if (trimmed.Length == 2 && trimmed[1] == ':') trimmed += "\\";
+                string full = Path.GetFullPath(trimmed).TrimEnd('\\');
+                if (string.Equals(Path.GetFileName(full), "YtSlash", StringComparison.OrdinalIgnoreCase))
+                {
+                    return full;
+                }
+                string root = Path.GetPathRoot(full.Length == 2 && full[1] == ':' ? full + "\\" : full);
+                string baseDir = (full.Length == 2 && full[1] == ':') ? root : full;
+                return Path.Combine(baseDir, "YtSlash");
+            }
+            catch
+            {
+                return cleaned;
+            }
+        }
+
+        private static string NormalizeInstallDir(string rawDir)
+        {
+            if (string.IsNullOrWhiteSpace(rawDir)) return string.Empty;
+            string cleaned = rawDir.Trim().Trim('"');
+            try
+            {
+                string trimmed = cleaned.TrimEnd('\\');
+                if (trimmed.Length == 2 && trimmed[1] == ':') trimmed += "\\";
+                string full = Path.GetFullPath(trimmed);
+                string root = Path.GetPathRoot(full);
+                string noTrail = full.TrimEnd('\\');
+
+                if (string.Equals(Path.GetFileName(noTrail), "YtSlash", StringComparison.OrdinalIgnoreCase))
+                {
+                    return noTrail;
+                }
+
+                if (!string.IsNullOrEmpty(root) &&
+                    string.Equals(noTrail, root.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))
+                {
+                    return Path.Combine(root, "YtSlash");
+                }
+
+                string[] protectedRoots =
+                {
+                    Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
+                    Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86),
+                    Environment.GetFolderPath(Environment.SpecialFolder.Windows),
+                    Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),
+                    Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+                    Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs")
+                };
+                foreach (string pr in protectedRoots)
+                {
+                    if (!string.IsNullOrEmpty(pr) &&
+                        string.Equals(noTrail, pr.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))
+                    {
+                        return Path.Combine(noTrail, "YtSlash");
+                    }
+                }
+
+                // Never scatter executables directly inside shared/existing folders
+                if (Directory.Exists(noTrail) && !File.Exists(Path.Combine(noTrail, "YtSlash.exe")))
+                {
+                    return Path.Combine(noTrail, "YtSlash");
+                }
+
+                return noTrail;
+            }
+            catch
+            {
+                return cleaned;
+            }
+        }
+
+        private static bool IsRunningAsAdmin()
+        {
+            try
+            {
+                using (WindowsIdentity id = WindowsIdentity.GetCurrent())
+                {
+                    var principal = new WindowsPrincipal(id);
+                    return principal.IsInRole(WindowsBuiltInRole.Administrator);
+                }
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private static bool IsInsideUserProfile(string path)
+        {
+            try
+            {
+                string userRoot = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+                string full = Path.GetFullPath(path).TrimEnd('\\') + "\\";
+                string profilePrefix = Path.GetFullPath(userRoot).TrimEnd('\\') + "\\";
+                return full.StartsWith(profilePrefix, StringComparison.OrdinalIgnoreCase);
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private static bool CanWriteToDirectory(string dirPath)
+        {
+            if (string.IsNullOrWhiteSpace(dirPath)) return false;
+            try
+            {
+                string probeDir = Path.GetFullPath(dirPath);
+                while (!Directory.Exists(probeDir))
+                {
+                    DirectoryInfo parent = Directory.GetParent(probeDir);
+                    if (parent == null) return false;
+                    probeDir = parent.FullName;
+                }
+
+                string probeFile = Path.Combine(probeDir, ".ytslash_write_" + Guid.NewGuid().ToString("N") + ".tmp");
+                using (FileStream fs = File.Create(probeFile)) { }
+                File.Delete(probeFile);
+                return true;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                return false;
+            }
+            catch (System.Security.SecurityException)
+            {
+                return false;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private static bool RelaunchElevated(string arguments)
+        {
+            try
+            {
+                string selfExe = Process.GetCurrentProcess().MainModule.FileName;
+                var psi = new ProcessStartInfo(selfExe, arguments)
+                {
+                    UseShellExecute = true,
+                    Verb = "runas"
+                };
+                Process.Start(psi);
+                return true;
+            }
+            catch (Win32Exception ex)
+            {
+                if (ex.NativeErrorCode == 1223) return false;
+                throw;
+            }
+        }
+
+        private static void RunEmbeddedAppSmokeTest()
+        {
+            string tempDir = Path.Combine(Path.GetTempPath(), "ytslash-smoke-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(tempDir);
+            string tempExe = Path.Combine(tempDir, "YtSlash.exe");
+            try
+            {
+                ExtractEmbeddedApp(tempExe);
+                var psi = new ProcessStartInfo(tempExe, "--smoke-test")
+                {
+                    UseShellExecute = false
+                };
+                using (var p = Process.Start(psi))
+                {
+                    p.WaitForExit(15000);
+                    if (!p.HasExited || p.ExitCode != 0)
+                    {
+                        throw new InvalidOperationException("Embedded YtSlash.exe smoke test failed.");
+                    }
+                }
+            }
+            finally
+            {
+                try { Directory.Delete(tempDir, true); } catch { }
+            }
         }
 
         private static void ExtractEmbeddedApp(string destinationExe)

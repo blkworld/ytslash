@@ -160,12 +160,12 @@
                         <Border x:Name="Bd" Background="Transparent" CornerRadius="8">
                             <Grid>
                                 <Border x:Name="RoseVeil" Background="{DynamicResource RoseHoverBg}" CornerRadius="8" Opacity="0" IsHitTestVisible="False"/>
-                                <Viewbox Width="13" Height="13">
+                                <Viewbox Width="14" Height="14">
                                     <Canvas Width="24" Height="24">
                                         <Path x:Name="XPath"
-                                              Data="M 18,6 L 6,18 M 6,6 L 18,18"
+                                              Data="M 19,5 L 5,19 M 19,19 L 5,5"
                                               Stroke="{DynamicResource TextSecondary}"
-                                              StrokeThickness="2"
+                                              StrokeThickness="1.75"
                                               StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
                                     </Canvas>
                                 </Viewbox>
@@ -530,11 +530,11 @@
                                         CornerRadius="6"
                                         Background="{DynamicResource BgInversePrimary}"
                                         Opacity="0"/>
-                                <Viewbox x:Name="CheckMark" Width="12" Height="12" Opacity="0">
+                                <Viewbox x:Name="CheckMark" Width="13" Height="13" Opacity="0">
                                     <Canvas Width="24" Height="24">
-                                        <Path Data="M 20,6 L 9,17 L 4,12"
+                                        <Path Data="M 7,12.9 L 10.1429,16.5 L 18,7.5"
                                               Stroke="{DynamicResource TextInversePrimary}"
-                                              StrokeThickness="2.6"
+                                              StrokeThickness="2.2"
                                               StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
                                     </Canvas>
                                 </Viewbox>
@@ -610,43 +610,42 @@
 
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
                                 WindowChrome.IsHitTestVisibleInChrome="True">
-                        <Button x:Name="BtnTheme" Style="{StaticResource ThemeToggleBtnStyle}"
-                                ToolTip="Toggle Light / Dark theme" Margin="0,0,8,0">
+                        <Button x:Name="BtnTheme" Style="{StaticResource ThemeToggleBtnStyle}" Margin="0,0,8,0">
                             <Grid>
-                                <Viewbox x:Name="ThemeIconMoon" Width="13" Height="13">
+                                <Viewbox x:Name="ThemeIconMoon" Width="14" Height="14">
                                     <Canvas Width="24" Height="24">
-                                        <Path Data="M 20.985,12.486 a 9,9 0 1 1 -9.473,-9.472 c 0.405,-0.022 0.617,0.46 0.402,0.803 a 6,6 0 0 0 8.268,8.268 c 0.344,-0.215 0.825,-0.004 0.803,0.401"
+                                        <Path Data="M 12,22 C 17.5228,22 22,17.5228 22,12 C 22,11.5373 21.3065,11.4608 21.0672,11.8568 C 19.9289,13.7406 17.8615,15 15.5,15 C 11.9101,15 9,12.0899 9,8.5 C 9,6.13845 10.2594,4.07105 12.1432,2.93276 C 12.5392,2.69347 12.4627,2 12,2 C 6.47715,2 2,6.47715 2,12 C 2,17.5228 6.47715,22 12,22 Z"
                                               Stroke="{Binding Path=(TextElement.Foreground), RelativeSource={RelativeSource Self}}"
-                                              StrokeThickness="2"
+                                              StrokeThickness="1.75"
                                               StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
                                     </Canvas>
                                 </Viewbox>
-                                <Viewbox x:Name="ThemeIconSun" Width="13" Height="13" Visibility="Collapsed">
+                                <Viewbox x:Name="ThemeIconSun" Width="14" Height="14" Visibility="Collapsed">
                                     <Canvas Width="24" Height="24">
-                                        <Ellipse Canvas.Left="8" Canvas.Top="8" Width="8" Height="8"
+                                        <Ellipse Canvas.Left="6" Canvas.Top="6" Width="12" Height="12"
                                                  Stroke="{Binding Path=(TextElement.Foreground), RelativeSource={RelativeSource Self}}"
-                                                 StrokeThickness="2"/>
-                                        <Path Data="M 12,2 v 2 M 12,20 v 2 M 4.93,4.93 l 1.41,1.41 M 17.66,17.66 l 1.41,1.41 M 2,12 h 2 M 20,12 h 2 M 6.34,17.66 l -1.41,1.41 M 19.07,4.93 l -1.41,1.41"
+                                                 StrokeThickness="1.75"/>
+                                        <Path Data="M 12,2 V 3 M 12,21 V 22 M 22,12 L 21,12 M 3,12 L 2,12 M 19.0703,4.9292 L 18.6775,5.32204 M 5.32227,18.6782 L 4.92943,19.0711 M 19.0703,19.0708 L 18.6775,18.678 M 5.32227,5.32178 L 4.92943,4.92894"
                                               Stroke="{Binding Path=(TextElement.Foreground), RelativeSource={RelativeSource Self}}"
-                                              StrokeThickness="2"
-                                              StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                              StrokeThickness="1.75"
+                                              StrokeStartLineCap="Round"/>
                                     </Canvas>
                                 </Viewbox>
                             </Grid>
                         </Button>
 
-                        <Button x:Name="BtnMinimize" Style="{StaticResource CaptionBtnStyle}" ToolTip="Minimize">
-                            <Viewbox Width="13" Height="13">
+                        <Button x:Name="BtnMinimize" Style="{StaticResource CaptionBtnStyle}">
+                            <Viewbox Width="14" Height="14">
                                 <Canvas Width="24" Height="24">
-                                    <Path Data="M 5,12 H 19"
+                                    <Path Data="M 20,12 L 4,12"
                                           Stroke="{Binding Path=(TextElement.Foreground), RelativeSource={RelativeSource Self}}"
-                                          StrokeThickness="2"
-                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                          StrokeThickness="1.75"
+                                          StrokeStartLineCap="Round"/>
                                 </Canvas>
                             </Viewbox>
                         </Button>
 
-                        <Button x:Name="BtnClose" Style="{StaticResource CloseBtnStyle}" Margin="2,0,0,0" ToolTip="Close"/>
+                        <Button x:Name="BtnClose" Style="{StaticResource CloseBtnStyle}" Margin="2,0,0,0"/>
                     </StackPanel>
                 </Grid>
             </Border>
@@ -687,11 +686,11 @@
                                 <TextBox x:Name="TxtInstallDir" Grid.Column="0" Style="{StaticResource CleanInputStyle}"/>
                                 <Button x:Name="BtnBrowseDir" Grid.Column="2" Style="{StaticResource SecondaryBtnStyle}" MinWidth="82">
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <Viewbox Width="14" Height="14" Margin="0,0,6,0">
+                                        <Viewbox Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center">
                                             <Canvas Width="24" Height="24">
-                                                <Path Data="M 6,14 l 1.5,-2.9 a 2,2 0 0 1 1.74,-1.1 H 20 a 2,2 0 0 1 1.94,2.5 l -1.54,6 a 2,2 0 0 1 -1.95,1.5 H 4 a 2,2 0 0 1 -2,-2 V 5 a 2,2 0 0 1 2,-2 h 3.9 a 2,2 0 0 1 1.69,0.9 l 0.81,1.2 a 2,2 0 0 0 1.67,0.9 H 18 a 2,2 0 0 1 2,2 v 2"
+                                                <Path Data="M 18,10 L 13,10 M 11,4 L 10.4497,3.44975 C 10.1763,3.17633 10.0396,3.03961 9.89594,2.92051 C 9.27652,2.40704 8.51665,2.09229 7.71557,2.01738 C 7.52976,2 7.33642,2 6.94975,2 C 6.06722,2 5.62595,2 5.25839,2.06935 C 3.64031,2.37464 2.37464,3.64031 2.06935,5.25839 C 2,5.62595 2,6.06722 2,6.94975 V 14 C 2,17.7712 2,19.6569 3.17157,20.8284 C 4.34315,22 6.22876,22 10,22 H 14 C 17.7712,22 19.6569,22 20.8284,20.8284 C 22,19.6569 22,17.7712 22,14 V 11.7979 C 22,9.16554 22,7.84935 21.2305,6.99383 C 21.1598,6.91514 21.0849,6.84024 21.0062,6.76946 C 20.1506,6 18.8345,6 16.2021,6 H 15.8284 C 14.6747,6 14.0979,6 13.5604,5.84678 C 13.2651,5.7626 12.9804,5.64471 12.7121,5.49543 C 12.2237,5.22367 11.8158,4.81578 11,4 Z"
                                                       Stroke="{Binding Path=(TextElement.Foreground), RelativeSource={RelativeSource Self}}"
-                                                      StrokeThickness="2"
+                                                      StrokeThickness="1.7"
                                                       StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
                                             </Canvas>
                                         </Viewbox>
@@ -789,11 +788,11 @@
                             <Button x:Name="BtnAction" Style="{StaticResource PrimaryBtnStyle}">
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                     <TextBlock x:Name="BtnActionText" Text="Install" VerticalAlignment="Center"/>
-                                    <Viewbox Width="14" Height="14" Margin="6,0,0,0">
+                                    <Viewbox x:Name="BtnActionArrow" Width="15" Height="15" Margin="5,0,0,0" VerticalAlignment="Center">
                                         <Canvas Width="24" Height="24">
-                                            <Path Data="M 9,18 L 15,12 L 9,6"
+                                            <Path Data="M 9,5 L 15,12 L 9,19"
                                                   Stroke="{Binding Path=(TextElement.Foreground), RelativeSource={RelativeSource Self}}"
-                                                  StrokeThickness="2"
+                                                  StrokeThickness="1.75"
                                                   StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
                                         </Canvas>
                                     </Viewbox>
@@ -813,7 +812,7 @@
                     </StackPanel>
                 </Border>
 
-                <TextBlock Text="Version 1.0.0 · Per-user install (no admin required)"
+                <TextBlock Text="Version 1.0.2 · Per-user by default (admin prompt only if needed)"
                            FontSize="12"
                            Foreground="{DynamicResource TextTertiary}"
                            Margin="4,14,0,0"/>
