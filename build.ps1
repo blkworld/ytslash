@@ -38,9 +38,10 @@ $setupGRes = Join-Path $OutDir 'Setup.g.resources'
 $appExe = Join-Path $OutDir 'YtSlash.exe'
 $setupExe = Join-Path $OutDir 'Setup.exe'
 
-# Remove legacy build leftovers if present
+# Remove legacy/portable build leftovers if present
 Remove-Item (Join-Path $OutDir 'YTDownloader.exe'), (Join-Path $OutDir 'YTDownloader-Setup.exe'), `
-            (Join-Path $OutDir 'YTDownloader.g.resources'), (Join-Path $OutDir 'YTDownloader-Setup.g.resources') `
+            (Join-Path $OutDir 'YTDownloader.g.resources'), (Join-Path $OutDir 'YTDownloader-Setup.g.resources'), `
+            $appExe `
             -ErrorAction SilentlyContinue
 
 New-FontResources $appGRes
@@ -57,7 +58,7 @@ $commonRefs = @(
     "/reference:$(Join-Path $wpfDir 'PresentationFramework.dll')"
 )
 
-# 1. Compile YtSlash.exe (portable app)
+# 1. Compile YtSlash.exe payload (embedded inside Setup.exe)
 $appArgs = @(
     '/nologo',
     '/target:winexe',
@@ -68,6 +69,7 @@ $appArgs = @(
     "/resource:$(Join-Path $root 'UI.xaml'),UI.xaml",
     "/resource:$appGRes,YtSlash.g.resources"
 ) + $commonRefs + @(
+    (Join-Path $root 'AssemblyInfo.cs'),
     (Join-Path $root 'Program.cs'),
     (Join-Path $root 'ThemeHelper.cs'),
     (Join-Path $root 'FolderPicker.cs'),
@@ -76,13 +78,14 @@ $appArgs = @(
 )
 
 & $csc @appArgs
-if ($LASTEXITCODE -ne 0) { throw "csc.exe failed building YtSlash.exe ($LASTEXITCODE)" }
+if ($LASTEXITCODE -ne 0) { throw "csc.exe failed building YtSlash.exe payload ($LASTEXITCODE)" }
 
 # 2. Compile Setup.exe (installer + uninstaller embedding YtSlash.exe)
 $setupArgs = @(
     '/nologo',
     '/target:winexe',
     '/optimize+',
+    '/define:IS_SETUP',
     "/out:$setupExe",
     "/win32icon:$(Join-Path $root 'app.ico')",
     "/win32manifest:$(Join-Path $root 'app.manifest')",
@@ -90,6 +93,7 @@ $setupArgs = @(
     "/resource:$appExe,YtSlash.exe",
     "/resource:$setupGRes,Setup.g.resources"
 ) + $commonRefs + @(
+    (Join-Path $root 'AssemblyInfo.cs'),
     (Join-Path $root 'InstallerProgram.cs'),
     (Join-Path $root 'ThemeHelper.cs'),
     (Join-Path $root 'FolderPicker.cs'),
@@ -100,14 +104,13 @@ $setupArgs = @(
 & $csc @setupArgs
 if ($LASTEXITCODE -ne 0) { throw "csc.exe failed building Setup.exe ($LASTEXITCODE)" }
 
-Remove-Item $appGRes, $setupGRes -ErrorAction SilentlyContinue
+# Remove intermediate build resources & payload so only Setup.exe remains
+Remove-Item $appGRes, $setupGRes, $appExe -ErrorAction SilentlyContinue
 
-Write-Host "Built: $appExe ($([math]::Round((Get-Item $appExe).Length / 1KB, 1)) KB)"
 Write-Host "Built: $setupExe ($([math]::Round((Get-Item $setupExe).Length / 1KB, 1)) KB)"
 
 if ($CopyTo -and (Test-Path $CopyTo)) {
-    Remove-Item (Join-Path $CopyTo 'YTDownloader.exe'), (Join-Path $CopyTo 'YTDownloader-Setup.exe') -ErrorAction SilentlyContinue
-    Copy-Item $appExe (Join-Path $CopyTo 'YtSlash.exe') -Force
+    Remove-Item (Join-Path $CopyTo 'YTDownloader.exe'), (Join-Path $CopyTo 'YTDownloader-Setup.exe'), (Join-Path $CopyTo 'YtSlash.exe') -ErrorAction SilentlyContinue
     Copy-Item $setupExe (Join-Path $CopyTo 'Setup.exe') -Force
-    Write-Host "Copied artifacts to: $CopyTo"
+    Write-Host "Copied artifact to: $CopyTo"
 }

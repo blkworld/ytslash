@@ -12,11 +12,11 @@
   </p>
 
   <p>
-    <a href="https://github.com/blkworld/ytslash/releases/latest/download/Setup.exe"><img src="https://img.shields.io/badge/Download%20Setup.exe-Installer-fafafa?style=for-the-badge&labelColor=fafafa&color=e5e5e5" alt="Download Setup.exe" /></a>&nbsp;<a href="https://github.com/blkworld/ytslash/releases/latest/download/YtSlash.exe"><img src="https://img.shields.io/badge/Download%20YtSlash.exe-Portable-1e1e1e?style=for-the-badge&labelColor=141414&color=272727" alt="Download YtSlash.exe" /></a>
+    <a href="https://github.com/blkworld/ytslash/releases/latest/download/Setup.exe"><img src="https://img.shields.io/badge/Download%20Setup.exe-Installer-fafafa?style=for-the-badge&labelColor=fafafa&color=e5e5e5" alt="Download Setup.exe" /></a>
   </p>
 
   <p>
-    <sub>Per-user Windows installer (<code>Setup.exe</code>) or standalone portable executable (<code>YtSlash.exe</code>). No administrator rights required.</sub>
+    <sub>Windows installer (<code>Setup.exe</code>). Installs per-user by default (no administrator rights required), or anywhere on <code>C:\</code> with automatic UAC elevation.</sub>
   </p>
 </div>
 
@@ -55,13 +55,13 @@ For the full list of extractors, see the [yt-dlp supported sites list](https://g
 
 ## Features
 
-- **Automatic Dependency Setup**: Checks for `yt-dlp`, `ffmpeg`/`ffprobe`, and `deno` on your system. If anything is missing on a fresh PC, `Setup.exe` (or `YtSlash.exe` on first use) downloads them automatically into `%LOCALAPPDATA%\YtSlash\bin` with mirror fallback for FFmpeg.
+- **Automatic Dependency Setup**: Checks for `yt-dlp`, `ffmpeg`/`ffprobe`, and `deno` on your system. If anything is missing on a fresh PC, `Setup.exe` (or YtSlash on first use) downloads them automatically into `%LOCALAPPDATA%\YtSlash\bin` with mirror fallback for FFmpeg.
 - **Built-in `yt-dlp` Updater**: Click `Update yt-dlp` in the footer to keep extractors up to date. If `yt-dlp -U` encounters a GitHub REST API rate limit (`HTTP 403`), YtSlash automatically falls back to downloading the latest release binary directly.
 - **Playlist & Single Media Toggle**: Choose whether a playlist URL downloads only the current item (`--no-playlist`) or the entire playlist (`--yes-playlist`).
 - **Live Progress & Clean Cancellation**: Displays download stage, live percentage, and output resolution via `ffprobe`. Clicking `Cancel` terminates the entire `yt-dlp` and `ffmpeg` process tree cleanly.
 - **Dark & Light Themes**: Toggle between dark and light mode from the top bar; your preference is saved automatically.
 - **Folder & Link Handling**: Remembers your destination folder, lets you open it directly in Explorer, supports `Paste`, `Ctrl + V` anywhere in the window, and drag-and-drop URLs. Completed or closed links are cleared on exit so the next launch starts fresh.
-- **Clean Install & Uninstall**: `Setup.exe` installs to `%LOCALAPPDATA%\Programs\YtSlash`, optionally creates Desktop and Start Menu shortcuts, and registers a standard entry in Windows **Installed Apps** (`Uninstall.exe --uninstall`) without touching your downloaded files.
+- **Clean Install & Uninstall**: `Setup.exe` installs to `%LOCALAPPDATA%\Programs\YtSlash` by default (or any folder you choose—automatically requesting UAC elevation for protected locations like `C:\Program Files` or `C:\`), optionally creates Desktop and Start Menu shortcuts, and registers a standard entry in Windows **Installed Apps** (`Uninstall.exe --uninstall`) without touching your downloaded files.
 
 ## Format Presets
 
@@ -73,9 +73,11 @@ For the full list of extractors, see the [yt-dlp supported sites list](https://g
 
 ## Installation
 
-1. Download **`Setup.exe`** from [Releases](https://github.com/blkworld/ytslash/releases/latest) (recommended) or **`YtSlash.exe`** for portable use.
+1. Download **`Setup.exe`** from [Releases](https://github.com/blkworld/ytslash/releases/latest).
 2. Run `Setup.exe`. It will detect whether `yt-dlp`, `ffmpeg`, and `deno` are already available on your PC and only download what is missing.
 3. Launch **YtSlash** from the Start Menu or Desktop shortcut.
+
+> **Note on Windows SmartScreen:** Because `Setup.exe` is an independent open-source build without a paid code-signing certificate, Windows Defender SmartScreen may show *"Windows protected your PC"* when downloaded from the browser. Click **More info** → **Run anyway** (or right-click `Setup.exe` → **Properties** → check **Unblock** → **OK**), or compile `Setup.exe` locally from source below.
 
 ## Shortcuts
 
@@ -85,23 +87,22 @@ For the full list of extractors, see the [yt-dlp supported sites list](https://g
 
 ## Building from Source
 
-No Visual Studio or .NET SDK is required. `build.ps1` compiles both executables directly using Windows' built-in .NET Framework 4.x `csc.exe`:
+No Visual Studio or .NET SDK is required. `build.ps1` compiles `Setup.exe` (with `YtSlash.exe` embedded inside) directly using Windows' built-in .NET Framework 4.x `csc.exe`:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 ```
 
-Build outputs are written to `dist\`:
-- `dist\YtSlash.exe` (portable app)
+Build output is written to `dist\`:
 - `dist\Setup.exe` (installer and uninstaller)
 
 ## Publishing a Release
 
-Pushing a version tag triggers [`.github/workflows/build.yml`](.github/workflows/build.yml) to compile both binaries, run `--smoke-test`, and attach them to a GitHub Release:
+Pushing a version tag triggers [`.github/workflows/build.yml`](.github/workflows/build.yml) to compile `Setup.exe`, run `--smoke-test`, and attach it to a GitHub Release:
 
 ```powershell
-git tag v1.0.1
-git push origin v1.0.1
+git tag v1.0.2
+git push origin v1.0.2
 ```
 
 ## License
