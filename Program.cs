@@ -28,13 +28,14 @@ namespace YTDownloader
         {
             bool smokeTest = ThemeHelper.HasArgFlag(args, "--smoke-test");
             string renderPath = ThemeHelper.GetArgValue(args, "--render");
+            string previewFolder = ThemeHelper.GetArgValue(args, "--preview-folder");
             bool isDark = ThemeHelper.LoadSavedIsDark(args);
 
             YtDlpService.RefreshEnvironmentPath();
 
             var app = new Application();
             Window window = LoadWindow();
-            ThemeHelper.ConfigureWindowChrome(window, 52);
+            ThemeHelper.ConfigureWindowChrome(window, 32);
             ThemeHelper.ApplyTheme(window, isDark);
 
             // Locate named controls
@@ -61,11 +62,13 @@ namespace YTDownloader
             var marqueePill = (Border)window.FindName("MarqueePill");
             var txtStatus = (TextBlock)window.FindName("TxtStatus");
             var txtPercent = (TextBlock)window.FindName("TxtPercent");
+            var txtMetaLeft = window.FindName("TxtMetaLeft") as TextBlock;
             var statusPill = (Border)window.FindName("StatusPill");
             var statusPillText = (TextBlock)window.FindName("StatusPillText");
             var btnUpdate = (Button)window.FindName("BtnUpdate");
             var btnUpdateText = (TextBlock)window.FindName("BtnUpdateText");
             var txtEnvInfo = (TextBlock)window.FindName("TxtEnvInfo");
+            var envStatusDot = window.FindName("EnvStatusDot") as System.Windows.Shapes.Ellipse;
 
             var primaryBtnStyle = (Style)window.FindResource("PrimaryBtnStyle");
             var cancelBtnStyle = (Style)window.FindResource("CancelBtnStyle");
@@ -73,18 +76,28 @@ namespace YTDownloader
             // Clicking anywhere outside TextBoxes removes focus & clears selection cleanly
             ThemeHelper.AttachOutsideClickFocusClear(window, rootShell);
 
-            // Load saved destination folder (fall back to legacy preference if present)
-            string initialFolder = @"D:\YouTube Download";
-            try
+            // Load saved destination folder (default to Downloads\YtSlash)
+            string initialFolder = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+                "Downloads",
+                "YtSlash");
+            if (!string.IsNullOrWhiteSpace(previewFolder))
             {
-                string folderPref = File.Exists(SettingsFile) ? SettingsFile : LegacySettingsFile;
-                if (File.Exists(folderPref))
-                {
-                    string saved = File.ReadAllText(folderPref).Trim();
-                    if (!string.IsNullOrEmpty(saved)) initialFolder = saved;
-                }
+                initialFolder = previewFolder.Trim();
             }
-            catch { }
+            else
+            {
+                try
+                {
+                    string folderPref = File.Exists(SettingsFile) ? SettingsFile : LegacySettingsFile;
+                    if (File.Exists(folderPref))
+                    {
+                        string saved = File.ReadAllText(folderPref).Trim();
+                        if (!string.IsNullOrEmpty(saved)) initialFolder = saved;
+                    }
+                }
+                catch { }
+            }
             txtFolder.Text = initialFolder;
 
             Action<string> rememberDismissedUrl = dismissed =>
@@ -185,23 +198,29 @@ namespace YTDownloader
             Action<double, string> setProgress = (pct, barResourceKey) =>
             {
                 progressValue = Math.Max(0, Math.Min(100, pct));
-                progressFill.SetResourceReference(Border.BackgroundProperty, barResourceKey ?? "TextPrimary");
-                if (progressValue > 0 && progressValue <= 100 && !isMarquee)
+                progressFill.SetResourceReference(Border.BackgroundProperty, barResourceKey ?? "AccentBg");
+                if (isMarquee)
                 {
-                    txtPercent.Text = Math.Round(progressValue).ToString("0") + "%";
+                    txtPercent.Text = "...";
                     txtPercent.Visibility = Visibility.Visible;
                 }
                 else
                 {
-                    txtPercent.Visibility = Visibility.Collapsed;
+                    txtPercent.Text = Math.Round(progressValue).ToString("0") + "%";
+                    txtPercent.Visibility = Visibility.Visible;
                 }
                 updateProgressVisual(true);
+            };
+
+            Action<string> setMeta = msg =>
+            {
+                if (txtMetaLeft != null) txtMetaLeft.Text = msg;
             };
 
             Action<string, string, string, string> setStatus = (msg, textResourceKey, badgeText, badgeTone) =>
             {
                 txtStatus.Text = msg;
-                txtStatus.SetResourceReference(TextBlock.ForegroundProperty, textResourceKey ?? "TextSecondary");
+                txtStatus.SetResourceReference(TextBlock.ForegroundProperty, textResourceKey ?? "TextPrimary");
                 if (!string.IsNullOrEmpty(badgeText))
                 {
                     ThemeHelper.ApplyBadgeStyle(statusPill, statusPillText, badgeText, badgeTone);
@@ -216,24 +235,28 @@ namespace YTDownloader
                 {
                     txtEnvInfo.Text = "yt-dlp · ffmpeg ready";
                     btnUpdateText.Text = "Update yt-dlp";
+                    if (envStatusDot != null) envStatusDot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, "OkMain");
                     ThemeHelper.ApplyBadgeStyle(statusPill, statusPillText, "Ready", "neutral");
                 }
                 else if (!hasYt && !hasFf)
                 {
                     txtEnvInfo.Text = "tools not installed";
                     btnUpdateText.Text = "Install tools";
+                    if (envStatusDot != null) envStatusDot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, "SkyMain");
                     ThemeHelper.ApplyBadgeStyle(statusPill, statusPillText, "Setup needed", "sky");
                 }
                 else if (!hasYt)
                 {
                     txtEnvInfo.Text = "yt-dlp missing";
                     btnUpdateText.Text = "Install tools";
+                    if (envStatusDot != null) envStatusDot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, "SkyMain");
                     ThemeHelper.ApplyBadgeStyle(statusPill, statusPillText, "Setup needed", "sky");
                 }
                 else
                 {
                     txtEnvInfo.Text = "ffmpeg missing";
                     btnUpdateText.Text = "Install tools";
+                    if (envStatusDot != null) envStatusDot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, "SkyMain");
                     ThemeHelper.ApplyBadgeStyle(statusPill, statusPillText, "Setup needed", "sky");
                 }
             };
@@ -268,7 +291,8 @@ namespace YTDownloader
                 setDownloadingState(true);
                 setMarquee(false);
                 setProgress(0, "SkyMain");
-                setStatus("Preparing to download required tools...", "TextSecondary", "Installing", "sky");
+                setMeta("Installing tools...");
+                setStatus("Preparing to download required tools...", "TextPrimary", "Installing", "sky");
 
                 try
                 {
@@ -278,7 +302,7 @@ namespace YTDownloader
                         {
                             if (!string.IsNullOrEmpty(upd.Message))
                             {
-                                setStatus(upd.Message, "TextSecondary", "Installing", "sky");
+                                setStatus(upd.Message, "TextPrimary", "Installing", "sky");
                             }
                             if (upd.Percent.HasValue) setProgress(upd.Percent.Value, "SkyMain");
                         }));
@@ -460,9 +484,10 @@ namespace YTDownloader
 
                 activeJob = new YtDlpService.ActiveJob();
                 setDownloadingState(true);
-                setProgress(0, "TextPrimary");
+                setProgress(0, "AccentBg");
                 setMarquee(true);
-                setStatus("Getting video info...", "TextSecondary", "Fetching", "sky");
+                setMeta("Fetching metadata...");
+                setStatus("Getting video info...", "TextPrimary", "Fetching", "sky");
 
                 DownloadOutcome outcome = await activeJob.RunAsync(ytdlp, url, dir, fmt, playlist, upd =>
                 {
@@ -471,17 +496,19 @@ namespace YTDownloader
                         if (upd.Percent.HasValue)
                         {
                             setMarquee(false);
-                            setProgress(upd.Percent.Value, "TextPrimary");
+                            setProgress(upd.Percent.Value, "AccentBg");
+                            setMeta("Downloading media...");
                         }
                         else if (upd.IsIndeterminate)
                         {
-                            txtPercent.Visibility = Visibility.Collapsed;
+                            txtPercent.Text = "...";
+                            txtPercent.Visibility = Visibility.Visible;
                             setMarquee(true);
                         }
 
                         if (!string.IsNullOrEmpty(upd.StatusText))
                         {
-                            setStatus(upd.StatusText, "TextSecondary", "Active", "primary");
+                            setStatus(upd.StatusText, "TextPrimary", "Active", "primary");
                         }
                     }));
                 });
@@ -492,12 +519,14 @@ namespace YTDownloader
 
                 if (outcome.Cancelled)
                 {
-                    setProgress(0, "TextPrimary");
+                    setProgress(0, "AccentBg");
+                    setMeta("Cancelled");
                     setStatus(outcome.Message, "TextSecondary", "Cancelled", "neutral");
                 }
                 else if (outcome.Success)
                 {
-                    setProgress(100, "EmeraldFg");
+                    setProgress(100, "OkMain");
+                    setMeta("Completed");
                     setStatus(outcome.Message, "EmeraldFg", "Done", "emerald");
                     rememberDismissedUrl(url);
                     txtUrl.Clear();
@@ -506,6 +535,7 @@ namespace YTDownloader
                 else
                 {
                     setProgress(0, "RoseFg");
+                    setMeta("Download failed");
                     setStatus(outcome.Message, "RoseFg", "Error", "rose");
                 }
             };
@@ -585,40 +615,48 @@ namespace YTDownloader
                 }
             };
 
+            int exitCode = 0;
+
             window.Loaded += (s, e) =>
             {
                 ThemeHelper.ApplyTheme(window, isDark);
                 refreshEnvBadge();
                 updateSegmentPill(false);
 
-                try
+                if (!smokeTest && string.IsNullOrEmpty(renderPath))
                 {
-                    if (string.IsNullOrEmpty(txtUrl.Text) && Clipboard.ContainsText())
+                    try
                     {
-                        string clip = Clipboard.GetText().Trim();
-                        string lastDismissed = File.Exists(DismissedClipFile)
-                            ? File.ReadAllText(DismissedClipFile).Trim()
-                            : string.Empty;
-
-                        // Auto-paste only if it's a fresh link not already seen/closed in a prior session
-                        if (Regex.IsMatch(clip, @"^https?://\S+$", RegexOptions.IgnoreCase) &&
-                            !string.Equals(clip, lastDismissed, StringComparison.Ordinal))
+                        if (string.IsNullOrEmpty(txtUrl.Text) && Clipboard.ContainsText())
                         {
-                            txtUrl.Text = clip;
-                            txtUrl.CaretIndex = txtUrl.Text.Length;
+                            string clip = Clipboard.GetText().Trim();
+                            string lastDismissed = File.Exists(DismissedClipFile)
+                                ? File.ReadAllText(DismissedClipFile).Trim()
+                                : string.Empty;
+
+                            // Auto-paste only if it's a fresh link not already seen/closed in a prior session
+                            if (Regex.IsMatch(clip, @"^https?://\S+$", RegexOptions.IgnoreCase) &&
+                                !string.Equals(clip, lastDismissed, StringComparison.Ordinal))
+                            {
+                                txtUrl.Text = clip;
+                                txtUrl.CaretIndex = txtUrl.Text.Length;
+                            }
                         }
                     }
+                    catch { }
                 }
-                catch { }
 
                 if (!DependencyManager.HasRequiredTools())
                 {
-                    setStatus("First-run setup needed: click \"Install tools\" or Download.", "TextSecondary", "Setup needed", "sky");
+                    setMeta("Required tools missing");
+                    setStatus("First-run setup needed: click \"Install tools\" or Download.", "TextPrimary", "Setup needed", "sky");
                 }
                 else
                 {
-                    setStatus("Paste a link, then click Download.", "TextSecondary", "Ready", "neutral");
+                    setMeta("Waiting for URL");
+                    setStatus("Paste a link and press Download (or Enter).", "TextPrimary", "Ready", "neutral");
                 }
+                setProgress(0, "AccentBg");
 
                 // Start calm with focus on RootShell (no harsh white input ring on launch)
                 rootShell.Focus();
@@ -628,7 +666,14 @@ namespace YTDownloader
 
                 if (smokeTest)
                 {
-                    ThemeHelper.VerifyGeistFontLoaded();
+                    try
+                    {
+                        ThemeHelper.VerifyGeistFontLoaded();
+                    }
+                    catch
+                    {
+                        exitCode = 1;
+                    }
                     window.Close();
                 }
             };
@@ -642,7 +687,7 @@ namespace YTDownloader
             };
 
             app.Run(window);
-            return 0;
+            return exitCode;
         }
 
         private static Window LoadWindow()

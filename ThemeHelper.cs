@@ -82,7 +82,7 @@ namespace YTDownloader
             var chrome = new WindowChrome
             {
                 CaptionHeight = captionHeight,
-                CornerRadius = new CornerRadius(12),
+                CornerRadius = new CornerRadius(8),
                 GlassFrameThickness = new Thickness(1),
                 ResizeBorderThickness = new Thickness(0),
                 UseAeroCaptionButtons = false
@@ -105,100 +105,143 @@ namespace YTDownloader
         {
             if (isDark)
             {
-                SetColor(window, "BgPrimary", "#090909");
-                SetColor(window, "BgSecondary", "#141414");
-                SetColor(window, "BgTertiary", "#1E1E1E");
-                SetColor(window, "BgQuaternary", "#272727");
-                SetColor(window, "BgInversePrimary", "#FAFAFA");
-                SetColor(window, "BgInverseHover", "#EBEBEB");
-                SetColor(window, "BgInverseDown", "#D4D4D4");
+                SetColor(window, "BgPrimary", "#202020");
+                SetColor(window, "BgTitlebar", "#1A1A1A");
+                SetColor(window, "BgHeader", "#272727");
+                SetColor(window, "BgPanel", "#262626");
+                SetColor(window, "BgStatusbar", "#1A1A1A");
+                SetColor(window, "BgSecondary", "#181818");
+                SetColor(window, "BgTertiary", "#383838");
+                SetColor(window, "BgQuaternary", "#282828");
 
-                // Soft translucent hairlines (Agent Kit Light Alpha scale) prevent harsh WPF edges
-                SetColor(window, "BorderPrimary", "#14FFFFFF");
-                SetColor(window, "BorderSecondary", "#1AFFFFFF");
-                SetColor(window, "BorderHover", "#28FFFFFF");
-                SetColor(window, "BorderFocus", "#44FFFFFF");
+                SetColor(window, "BorderPrimary", "#3A3A3A");
+                SetColor(window, "BorderSecondary", "#333333");
+                SetColor(window, "BorderControl", "#454545");
+                SetColor(window, "BorderControlBottom", "#3B3B3B");
+                SetColor(window, "InputBorder", "#404040");
+                SetColor(window, "InputBorderBottom", "#555555");
 
-                SetColor(window, "TextPrimary", "#FAFAFA");
-                SetColor(window, "TextSecondary", "#939393");
-                SetColor(window, "TextTertiary", "#6C6C6C");
-                SetColor(window, "TextInversePrimary", "#090909");
+                SetColor(window, "TextPrimary", "#F2F2F2");
+                SetColor(window, "TextSecondary", "#B5B5B5");
+                SetColor(window, "TextTertiary", "#8A8A8A");
 
-                SetColor(window, "InputBg", "#0B0B0B");
-                SetColor(window, "InputFocusBg", "#0F0F0F");
-                SetColor(window, "SegmentTrackBg", "#0B0B0B");
-                SetColor(window, "SegmentActiveBg", "#1E1E1E");
+                SetColor(window, "BtnBg", "#2F2F2F");
+                SetColor(window, "InputBg", "#181818");
+                SetColor(window, "InputFocusBg", "#141414");
 
-                SetColor(window, "DisabledBg", "#121212");
-                SetColor(window, "DisabledBorder", "#10FFFFFF");
-                SetColor(window, "DisabledFg", "#4A4A4A");
+                SetColor(window, "AccentBg", "#4CC2FF");
+                SetColor(window, "AccentHover", "#62CAFF");
+                SetColor(window, "AccentDown", "#38B5F5");
+                SetColor(window, "AccentFg", "#062130");
 
-                SetColor(window, "SwitchTrackOff", "#252525");
-                SetColor(window, "SwitchKnobOff", "#939393");
-                SetColor(window, "ProgressTrackBg", "#18FFFFFF");
+                SetColor(window, "DangerBg", "#E05347");
+                SetColor(window, "DangerHover", "#EC6358");
+                SetColor(window, "DangerDown", "#C94439");
+                SetColor(window, "DangerFg", "#1A0705");
 
-                SetColor(window, "SkyMain", "#38BDF8");
-                SetColor(window, "SkyAlpha8", "#180099FF");
-                SetColor(window, "SkyAlpha16", "#2E0099FF");
+                SetColor(window, "SegmentTrackBg", "#171717");
+                SetColor(window, "SegmentActiveBg", "#323232");
+                SetColor(window, "SegmentActiveBorder", "#4A4A4A");
 
-                SetColor(window, "EmeraldBg", "#1E10B981");
-                SetColor(window, "EmeraldFg", "#A7F3D0");
-                SetColor(window, "EmeraldBorder", "#3C34D399");
+                SetColor(window, "DisabledBg", "#242424");
+                SetColor(window, "DisabledBorder", "#333333");
+                SetColor(window, "DisabledFg", "#666666");
 
-                SetColor(window, "RoseBg", "#24F43F5E");
-                SetColor(window, "RoseHoverBg", "#34F43F5E");
-                SetColor(window, "RoseFg", "#FECDD3");
-                SetColor(window, "RoseBorder", "#44FB7185");
+                SetColor(window, "ProgressTrackBg", "#383838");
+                SetColor(window, "CaptionHoverBg", "#18FFFFFF");
+                SetColor(window, "CloseHoverBg", "#C42B1C");
+                SetColor(window, "CloseHoverFg", "#FFFFFF");
 
-                SetColor(window, "CheckBg", "#0B0B0B");
+                SetColor(window, "OkMain", "#6CCB5F");
+                SetColor(window, "SkyMain", "#4CC2FF");
+                SetColor(window, "SkyAlpha8", "#1F4CC2FF");
+                SetColor(window, "SkyAlpha16", "#4A4CC2FF");
+
+                SetColor(window, "EmeraldBg", "#246CCB5F");
+                SetColor(window, "EmeraldFg", "#6CCB5F");
+                SetColor(window, "EmeraldBorder", "#526CCB5F");
+
+                SetColor(window, "RoseBg", "#28E05347");
+                SetColor(window, "RoseHoverBg", "#3CE05347");
+                SetColor(window, "RoseFg", "#FF8A80");
+                SetColor(window, "RoseBorder", "#52E05347");
+
+                SetColor(window, "CheckBg", "#181818");
+                SetColor(window, "CheckBorder", "#6E6E6E");
+
+                SetColor(window, "IconTileBg", "#181818");
+                SetColor(window, "IconTileBorder", "#666666");
+                SetColor(window, "IconTileFg", "#FAFAFA");
             }
             else
             {
-                SetColor(window, "BgPrimary", "#FFFFFF");
-                SetColor(window, "BgSecondary", "#FAFAFA");
-                SetColor(window, "BgTertiary", "#F5F5F5");
-                SetColor(window, "BgQuaternary", "#EBEBEB");
-                SetColor(window, "BgInversePrimary", "#090909");
-                SetColor(window, "BgInverseHover", "#272727");
-                SetColor(window, "BgInverseDown", "#141414");
+                SetColor(window, "BgPrimary", "#F3F3F3");
+                SetColor(window, "BgTitlebar", "#ECECEC");
+                SetColor(window, "BgHeader", "#FFFFFF");
+                SetColor(window, "BgPanel", "#FBFBFB");
+                SetColor(window, "BgStatusbar", "#EAEAEA");
+                SetColor(window, "BgSecondary", "#FFFFFF");
+                SetColor(window, "BgTertiary", "#F2F2F2");
+                SetColor(window, "BgQuaternary", "#E6E6E6");
 
-                SetColor(window, "BorderPrimary", "#12090909");
-                SetColor(window, "BorderSecondary", "#18090909");
-                SetColor(window, "BorderHover", "#28090909");
-                SetColor(window, "BorderFocus", "#48090909");
+                SetColor(window, "BorderPrimary", "#C9C9C9");
+                SetColor(window, "BorderSecondary", "#DCDCDC");
+                SetColor(window, "BorderControl", "#C4C4C4");
+                SetColor(window, "BorderControlBottom", "#A8A8A8");
+                SetColor(window, "InputBorder", "#B8B8B8");
+                SetColor(window, "InputBorderBottom", "#8A8A8A");
 
-                SetColor(window, "TextPrimary", "#090909");
-                SetColor(window, "TextSecondary", "#3B3B3B");
-                SetColor(window, "TextTertiary", "#6C6C6C");
-                SetColor(window, "TextInversePrimary", "#F5F5F5");
+                SetColor(window, "TextPrimary", "#1A1A1A");
+                SetColor(window, "TextSecondary", "#555555");
+                SetColor(window, "TextTertiary", "#767676");
 
+                SetColor(window, "BtnBg", "#FDFDFD");
                 SetColor(window, "InputBg", "#FFFFFF");
                 SetColor(window, "InputFocusBg", "#FFFFFF");
-                SetColor(window, "SegmentTrackBg", "#F5F5F5");
+
+                SetColor(window, "AccentBg", "#0067C0");
+                SetColor(window, "AccentHover", "#1473C7");
+                SetColor(window, "AccentDown", "#00549E");
+                SetColor(window, "AccentFg", "#FFFFFF");
+
+                SetColor(window, "DangerBg", "#C42B1C");
+                SetColor(window, "DangerHover", "#D13829");
+                SetColor(window, "DangerDown", "#A52216");
+                SetColor(window, "DangerFg", "#FFFFFF");
+
+                SetColor(window, "SegmentTrackBg", "#E9E9E9");
                 SetColor(window, "SegmentActiveBg", "#FFFFFF");
+                SetColor(window, "SegmentActiveBorder", "#BFBFBF");
 
-                SetColor(window, "DisabledBg", "#F5F5F5");
-                SetColor(window, "DisabledBorder", "#10090909");
-                SetColor(window, "DisabledFg", "#939393");
+                SetColor(window, "DisabledBg", "#F0F0F0");
+                SetColor(window, "DisabledBorder", "#DCDCDC");
+                SetColor(window, "DisabledFg", "#999999");
 
-                SetColor(window, "SwitchTrackOff", "#E4E4E4");
-                SetColor(window, "SwitchKnobOff", "#FFFFFF");
-                SetColor(window, "ProgressTrackBg", "#14090909");
+                SetColor(window, "ProgressTrackBg", "#DCDCDC");
+                SetColor(window, "CaptionHoverBg", "#10000000");
+                SetColor(window, "CloseHoverBg", "#C42B1C");
+                SetColor(window, "CloseHoverFg", "#FFFFFF");
 
-                SetColor(window, "SkyMain", "#0284C7");
-                SetColor(window, "SkyAlpha8", "#140099FF");
-                SetColor(window, "SkyAlpha16", "#280099FF");
+                SetColor(window, "OkMain", "#0F7B0F");
+                SetColor(window, "SkyMain", "#0067C0");
+                SetColor(window, "SkyAlpha8", "#EBF4FC");
+                SetColor(window, "SkyAlpha16", "#B9D8F5");
 
-                SetColor(window, "EmeraldBg", "#18059669");
-                SetColor(window, "EmeraldFg", "#065F46");
-                SetColor(window, "EmeraldBorder", "#38059669");
+                SetColor(window, "EmeraldBg", "#DFF6DD");
+                SetColor(window, "EmeraldFg", "#0F7B0F");
+                SetColor(window, "EmeraldBorder", "#B5E0B2");
 
-                SetColor(window, "RoseBg", "#14E11D48");
-                SetColor(window, "RoseHoverBg", "#22E11D48");
-                SetColor(window, "RoseFg", "#9F1239");
-                SetColor(window, "RoseBorder", "#38E11D48");
+                SetColor(window, "RoseBg", "#FDE7E9");
+                SetColor(window, "RoseHoverBg", "#F9CFD3");
+                SetColor(window, "RoseFg", "#B91C1C");
+                SetColor(window, "RoseBorder", "#F1B0B7");
 
                 SetColor(window, "CheckBg", "#FFFFFF");
+                SetColor(window, "CheckBorder", "#8A8A8A");
+
+                SetColor(window, "IconTileBg", "#181818");
+                SetColor(window, "IconTileBorder", "#666666");
+                SetColor(window, "IconTileFg", "#FAFAFA");
             }
 
             var moonIcon = window.FindName("ThemeIconMoon") as UIElement;
@@ -208,6 +251,7 @@ namespace YTDownloader
 
             try
             {
+                window.Background = window.Resources["BgPrimary"] as Brush ?? window.Background;
                 IntPtr hwnd = new WindowInteropHelper(window).Handle;
                 if (hwnd != IntPtr.Zero)
                 {
@@ -295,7 +339,7 @@ namespace YTDownloader
                 return;
             }
             window.Opacity = 0.0;
-            AnimateDouble(window, UIElement.OpacityProperty, 1.0, 220);
+            AnimateDouble(window, UIElement.OpacityProperty, 1.0, 180);
         }
 
         public static void ApplyBadgeStyle(Border pill, TextBlock textBlock, string text, string tone)
@@ -320,12 +364,12 @@ namespace YTDownloader
                     textBlock.SetResourceReference(TextBlock.ForegroundProperty, "RoseFg");
                     break;
                 case "primary":
-                    pill.SetResourceReference(Border.BackgroundProperty, "BgTertiary");
-                    pill.SetResourceReference(Border.BorderBrushProperty, "BorderSecondary");
-                    textBlock.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
+                    pill.SetResourceReference(Border.BackgroundProperty, "BgSecondary");
+                    pill.SetResourceReference(Border.BorderBrushProperty, "AccentBg");
+                    textBlock.SetResourceReference(TextBlock.ForegroundProperty, "AccentBg");
                     break;
                 default:
-                    pill.SetResourceReference(Border.BackgroundProperty, "BgTertiary");
+                    pill.SetResourceReference(Border.BackgroundProperty, "BgPrimary");
                     pill.SetResourceReference(Border.BorderBrushProperty, "BorderSecondary");
                     textBlock.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");
                     break;
@@ -344,6 +388,8 @@ namespace YTDownloader
             rtb.Render(window);
             var encoder = new PngBitmapEncoder();
             encoder.Frames.Add(BitmapFrame.Create(rtb));
+            string dir = Path.GetDirectoryName(renderPath);
+            if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
             using (var fs = File.Create(renderPath))
             {
                 encoder.Save(fs);
