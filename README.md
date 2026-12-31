@@ -12,7 +12,7 @@
   </p>
 
   <p>
-    <a href="https://github.com/blkworld/ytslash/releases/latest/download/Setup.exe"><img src="https://img.shields.io/badge/Download%20Setup.exe-Installer-fafafa?style=for-the-badge&labelColor=fafafa&color=e5e5e5" alt="Download Setup.exe" /></a>
+    <a href="https://github.com/blkworld/ytslash/releases/latest/download/Setup.exe"><img src="https://img.shields.io/badge/Download%20Setup.exe-Installer-0067C0?style=for-the-badge&logo=windows&logoColor=white" alt="Download Setup.exe" /></a>
   </p>
 
   <p>
@@ -55,20 +55,21 @@ For the full list of extractors, see the [yt-dlp supported sites list](https://g
 
 ## Features
 
+- **Compact Desktop UI**: Native-style Windows utility layout with Geist typography, concise controls, output options groupbox, activity panel, and a clean bottom status bar.
 - **Automatic Dependency Setup**: Checks for `yt-dlp`, `ffmpeg`/`ffprobe`, and `deno` on your system. If anything is missing on a fresh PC, `Setup.exe` (or YtSlash on first use) downloads them automatically into `%LOCALAPPDATA%\YtSlash\bin` with mirror fallback for FFmpeg.
-- **Built-in `yt-dlp` Updater**: Click `Update yt-dlp` in the footer to keep extractors up to date. If `yt-dlp -U` encounters a GitHub REST API rate limit (`HTTP 403`), YtSlash automatically falls back to downloading the latest release binary directly.
-- **Playlist & Single Media Toggle**: Choose whether a playlist URL downloads only the current item (`--no-playlist`) or the entire playlist (`--yes-playlist`).
+- **Built-in `yt-dlp` Updater**: Click `Update yt-dlp` in the status bar to keep extractors up to date. If `yt-dlp -U` encounters a GitHub REST API rate limit (`HTTP 403`), YtSlash automatically falls back to downloading the latest release binary directly.
+- **Playlist & Single Media Option**: Choose whether a playlist URL downloads only the current item (`--no-playlist`) or the entire playlist (`--yes-playlist`).
 - **Live Progress & Clean Cancellation**: Displays download stage, live percentage, and output resolution via `ffprobe`. Clicking `Cancel` terminates the entire `yt-dlp` and `ffmpeg` process tree cleanly.
-- **Dark & Light Themes**: Toggle between dark and light mode from the top bar; your preference is saved automatically.
-- **Folder & Link Handling**: Remembers your destination folder, lets you open it directly in Explorer, supports `Paste`, `Ctrl + V` anywhere in the window, and drag-and-drop URLs. Completed or closed links are cleared on exit so the next launch starts fresh.
+- **Dark & Light Themes**: Toggle between dark and light mode from the title bar; your preference is saved automatically.
+- **Folder & Link Handling**: Defaults to `%USERPROFILE%\Downloads\YtSlash`, remembers your destination folder, lets you open it directly in Explorer, supports `Paste`, `Ctrl + V` anywhere in the window, and drag-and-drop URLs. Completed or closed links are cleared on exit so the next launch starts fresh.
 - **Clean Install & Uninstall**: `Setup.exe` installs to `%LOCALAPPDATA%\Programs\YtSlash` by default (or any folder you choose—automatically requesting UAC elevation for protected locations like `C:\Program Files` or `C:\`), automatically adds a Start Menu shortcut, optionally creates a Desktop shortcut, and registers a standard entry in Windows **Installed Apps** (`Uninstall.exe --uninstall`) without touching your downloaded files.
 
 ## Format Presets
 
 | Preset | Output | Behavior |
 | :--- | :--- | :--- |
-| **Best quality** | `.mp4` | Downloads best video + best `m4a` audio (`bv*+ba[ext=m4a]/bv*+ba/b`) and remuxes with `ffmpeg` |
-| **Compatible MP4** | `.mp4` | Prefers `H.264` + `AAC` (`-S vcodec:h264,res,acodec:m4a`) for broad compatibility on phones, TVs, and video editors |
+| **Best quality (.mp4)** | `.mp4` | Downloads best video + best `m4a` audio (`bv*+ba[ext=m4a]/bv*+ba/b`) and remuxes with `ffmpeg` |
+| **Compatible MP4 (H.264)** | `.mp4` | Prefers `H.264` + `AAC` (`-S vcodec:h264,res,acodec:m4a`) for broad compatibility on phones, TVs, and video editors |
 | **Audio (MP3)** | `.mp3` | Extracts audio at highest VBR quality (`-x --audio-format mp3 --audio-quality 0`) |
 
 ## Installation
@@ -101,8 +102,8 @@ Build output is written to `dist\`:
 Pushing a version tag triggers [`.github/workflows/build.yml`](.github/workflows/build.yml) to compile `Setup.exe`, run `--smoke-test`, and attach it to a GitHub Release:
 
 ```powershell
-git tag v1.0.3
-git push origin v1.0.3
+git tag v1.1.1
+git push origin v1.1.1
 ```
 
 ## License

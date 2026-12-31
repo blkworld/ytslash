@@ -39,7 +39,7 @@ namespace YTDownloader
 
             var app = new Application();
             Window window = LoadSetupWindow();
-            ThemeHelper.ConfigureWindowChrome(window, 32);
+            ThemeHelper.ConfigureWindowChrome(window, 41);
             ThemeHelper.ApplyTheme(window, isDark);
 
             var rootShell = (Border)window.FindName("RootShell");

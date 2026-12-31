@@ -79,8 +79,8 @@
 
         <!-- Native Caption Button -->
         <Style x:Key="CaptionBtnStyle" TargetType="Button">
-            <Setter Property="Width" Value="40"/>
-            <Setter Property="Height" Value="32"/>
+            <Setter Property="Width" Value="42"/>
+            <Setter Property="Height" Value="40"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
             <Setter Property="BorderThickness" Value="0"/>
@@ -107,8 +107,8 @@
 
         <!-- Close Caption Button -->
         <Style x:Key="CloseBtnStyle" TargetType="Button">
-            <Setter Property="Width" Value="42"/>
-            <Setter Property="Height" Value="32"/>
+            <Setter Property="Width" Value="44"/>
+            <Setter Property="Height" Value="40"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
             <Setter Property="BorderThickness" Value="0"/>
@@ -365,13 +365,13 @@
             Background="{DynamicResource BgPrimary}">
         <Grid>
             <Grid.RowDefinitions>
-                <RowDefinition Height="32"/>
+                <RowDefinition Height="41"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="46"/>
             </Grid.RowDefinitions>
 
-            <!-- Compact Title Bar (32px) -->
+            <!-- Compact Title Bar (40dp inner: exact 10dp left/top/bottom icon inset) -->
             <Border Grid.Row="0"
                     Background="{DynamicResource BgTitlebar}"
                     BorderBrush="{DynamicResource BorderSecondary}"
@@ -379,25 +379,15 @@
                     Padding="10,0,0,0">
                 <Grid>
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <Border Width="18" Height="18"
-                                CornerRadius="4.5"
-                                Background="{DynamicResource IconTileBg}"
-                                BorderBrush="{DynamicResource IconTileBorder}"
-                                BorderThickness="1"
-                                Padding="2.5,2,2.5,2"
-                                Margin="0,0,7,0"
-                                VerticalAlignment="Center">
-                            <Viewbox Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                <TextBlock Text="yt/"
-                                           FontFamily="pack://application:,,,/Fonts/#Geist"
-                                           FontSize="16"
-                                           FontWeight="SemiBold"
-                                           Foreground="{DynamicResource IconTileFg}"/>
-                            </Viewbox>
-                        </Border>
+                        <Image Source="pack://application:,,,/icon.png"
+                               Width="20" Height="20"
+                               RenderOptions.BitmapScalingMode="HighQuality"
+                               Margin="0,0,8,0"
+                               VerticalAlignment="Center"/>
                         <TextBlock x:Name="TxtBarTitle"
                                    Text="YtSlash Setup"
-                                   FontSize="12"
+                                   FontSize="12.5"
+                                   FontWeight="Medium"
                                    Foreground="{DynamicResource TextPrimary}"
                                    VerticalAlignment="Center"/>
                     </StackPanel>
@@ -440,24 +430,13 @@
                     Background="{DynamicResource BgHeader}"
                     BorderBrush="{DynamicResource BorderSecondary}"
                     BorderThickness="0,0,0,1"
-                    Padding="16,12,16,12">
+                    Padding="10,12,10,12">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border Width="38" Height="38"
-                            CornerRadius="8"
-                            Background="{DynamicResource IconTileBg}"
-                            BorderBrush="{DynamicResource IconTileBorder}"
-                            BorderThickness="1.5"
-                            Padding="5,4,5,4"
-                            Margin="0,0,12,0"
-                            VerticalAlignment="Center">
-                        <Viewbox Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center">
-                            <TextBlock Text="yt/"
-                                       FontFamily="pack://application:,,,/Fonts/#Geist"
-                                       FontSize="20"
-                                       FontWeight="SemiBold"
-                                       Foreground="{DynamicResource IconTileFg}"/>
-                        </Viewbox>
-                    </Border>
+                    <Image Source="pack://application:,,,/icon.png"
+                           Width="40" Height="40"
+                           RenderOptions.BitmapScalingMode="HighQuality"
+                           Margin="0,0,12,0"
+                           VerticalAlignment="Center"/>
                     <StackPanel VerticalAlignment="Center">
                         <TextBlock x:Name="TxtHeader"
                                    Text="Install YtSlash"
@@ -474,7 +453,7 @@
             </Border>
 
             <!-- Dense Installer Body (no floating card) -->
-            <StackPanel Grid.Row="2" Margin="16,14,16,14">
+            <StackPanel Grid.Row="2" Margin="10,14,10,14">
                 <StackPanel x:Name="InstallPanel">
                     <TextBlock Text="Destination folder"
                                FontSize="12"
@@ -576,7 +555,7 @@
                     Background="{DynamicResource BgStatusbar}"
                     BorderBrush="{DynamicResource BorderSecondary}"
                     BorderThickness="0,1,0,0"
-                    Padding="14,0,14,0">
+                    Padding="10,0,10,0">
                 <Grid>
                     <TextBlock Text="YtSlash v1.1.0"
                                FontSize="11"

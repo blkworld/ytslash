@@ -85,8 +85,8 @@
 
         <!-- Native Caption Button -->
         <Style x:Key="CaptionBtnStyle" TargetType="Button">
-            <Setter Property="Width" Value="40"/>
-            <Setter Property="Height" Value="32"/>
+            <Setter Property="Width" Value="42"/>
+            <Setter Property="Height" Value="40"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
             <Setter Property="BorderThickness" Value="0"/>
@@ -113,8 +113,8 @@
 
         <!-- Close Caption Button (Classic Windows red hover) -->
         <Style x:Key="CloseBtnStyle" TargetType="Button">
-            <Setter Property="Width" Value="42"/>
-            <Setter Property="Height" Value="32"/>
+            <Setter Property="Width" Value="44"/>
+            <Setter Property="Height" Value="40"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
             <Setter Property="BorderThickness" Value="0"/>
@@ -442,12 +442,12 @@
             Background="{DynamicResource BgPrimary}">
         <Grid>
             <Grid.RowDefinitions>
-                <RowDefinition Height="32"/>
+                <RowDefinition Height="41"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="27"/>
             </Grid.RowDefinitions>
 
-            <!-- Compact Native-Style Title Bar (32px) -->
+            <!-- Compact Native-Style Title Bar (40dp inner: exact 10dp left/top/bottom icon inset) -->
             <Border Grid.Row="0"
                     Background="{DynamicResource BgTitlebar}"
                     BorderBrush="{DynamicResource BorderSecondary}"
@@ -455,24 +455,14 @@
                     Padding="10,0,0,0">
                 <Grid>
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <Border Width="18" Height="18"
-                                CornerRadius="4.5"
-                                Background="{DynamicResource IconTileBg}"
-                                BorderBrush="{DynamicResource IconTileBorder}"
-                                BorderThickness="1"
-                                Padding="2.5,2,2.5,2"
-                                Margin="0,0,7,0"
-                                VerticalAlignment="Center">
-                            <Viewbox Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                <TextBlock Text="yt/"
-                                           FontFamily="pack://application:,,,/Fonts/#Geist"
-                                           FontSize="16"
-                                           FontWeight="SemiBold"
-                                           Foreground="{DynamicResource IconTileFg}"/>
-                            </Viewbox>
-                        </Border>
+                        <Image Source="pack://application:,,,/icon.png"
+                               Width="20" Height="20"
+                               RenderOptions.BitmapScalingMode="HighQuality"
+                               Margin="0,0,8,0"
+                               VerticalAlignment="Center"/>
                         <TextBlock Text="YtSlash"
-                                   FontSize="12"
+                                   FontSize="12.5"
+                                   FontWeight="Medium"
                                    Foreground="{DynamicResource TextPrimary}"
                                    VerticalAlignment="Center"/>
                     </StackPanel>
@@ -510,8 +500,8 @@
                 </Grid>
             </Border>
 
-            <!-- Compact Downloader Workspace (No hero text, no outer floating card) -->
-            <StackPanel Grid.Row="1" Margin="14,12,14,12">
+            <!-- Compact Downloader Workspace (aligned flush with 10dp titlebar & statusbar edge) -->
+            <StackPanel Grid.Row="1" Margin="10,12,10,12">
                 <!-- URL & Save To Grid -->
                 <Grid>
                     <Grid.RowDefinitions>

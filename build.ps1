@@ -25,6 +25,13 @@ function New-FontResources([string]$resPath) {
             $streams += $ms
             $rw.AddResource($key, $ms)
         }
+        $iconPath = Join-Path $root '.github\media\icon.png'
+        if (Test-Path $iconPath) {
+            $iconBytes = [System.IO.File]::ReadAllBytes($iconPath)
+            $iconMs = New-Object System.IO.MemoryStream(,$iconBytes)
+            $streams += $iconMs
+            $rw.AddResource('icon.png', $iconMs)
+        }
         $rw.Generate()
     }
     finally {

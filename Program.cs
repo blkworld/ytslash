@@ -35,7 +35,7 @@ namespace YTDownloader
 
             var app = new Application();
             Window window = LoadWindow();
-            ThemeHelper.ConfigureWindowChrome(window, 32);
+            ThemeHelper.ConfigureWindowChrome(window, 41);
             ThemeHelper.ApplyTheme(window, isDark);
 
             // Locate named controls
